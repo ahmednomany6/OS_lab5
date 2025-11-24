@@ -1,0 +1,40 @@
+Lab 5 — Process Management (CSE233)
+
+Exercise 1 — `process_creation.c`
+- Shows how `fork()` duplicates the current process. The child branch prints its PID, while the parent prints its own PID.
+- We intentionally skip `wait()` so the demo compiles under MSYS/MinGW, but on Linux you can add `wait(NULL)` to keep output ordered.
+- Key takeaway: `fork()` returns 0 in the child, the child PID in the parent, and -1 on failure.
+
+Exercise 2 — Start a background job
+- Command: `sleep 300 &` (runs `sleep` asynchronously).
+- Use `jobs` to list active background tasks tied to the current shell.
+
+Exercise 3 — Stop a running process
+- Find the PID first: `ps aux | grep sleep`.
+- Terminate with `kill <PID>` (sends SIGTERM) and confirm it exited with `ps aux | grep sleep`.
+
+Exercise 4 — Pause and resume
+- Suspend execution with `kill -STOP <PID>` (SIGSTOP).
+- Resume with `kill -CONT <PID>` (SIGCONT). This mirrors “Ctrl+Z” and `fg` in many shells but works from any terminal.
+
+Exercise 5 — Linker role (`file1.c` + `file2.c`)
+- `file1.c` defines `hello()`, while `file2.c` declares it and calls it from `main`.
+- Building both files together (`gcc file1.c file2.c -o fileprog`) produces a single executable because the linker resolves the external symbol reference.
+- If you edit one file (e.g., change the message in `file1.c`) and rebuild, only the modified object file is rebuilt and the linker reuses everything else—highlighting its job of stitching modules together.
+
+Exercise 6 — Loader role (`simple_program.c` + `ldd`)
+- `simple_program.c` just prints a line, but it links dynamically to the C runtime.
+- After compiling (`gcc simple_program.c -o simple_program`), run `ldd simple_program` on Linux/WSL to list the shared libraries the loader maps when the program starts.
+- On Windows, an equivalent view comes from tools like `dumpbin /dependents simple_program.exe` or by inspecting PE headers.
+
+Build & run recap
+- Manual commands: `gcc process_creation.c -o process_creation`, `gcc file1.c file2.c -o fileprog`, `gcc simple_program.c -o simple_program`.
+- Provided Makefile shortcuts: `make`, `make run-process`, `make run-fileprog`, `make run-simple`, `make ldd-simple` (works on Unix-like systems).
+
+Submission checklist
+- Capture screenshots while compiling/running each program.
+- Track files with Git, push to the repo `https://github.com/ahmednomany6/skills-copilot-codespaces-vscodee`, and include README, license, Makefile, `.c` sources, and this answers file.
+
+Environment tips
+- For Windows hosts, MSYS2 (MSYS shell) compiles the `fork()` example without changes; WSL or any Linux VM also works.
+- Remember to reinstall any VS Code extensions removed during earlier cleanup steps if you rely on them while finishing the lab.
